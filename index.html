@@ -2,171 +2,82 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>U-Shield · KLCC City-Safety Digital Twin</title>
-  <meta name="description" content="U-Shield: AI + 5G safer urban mobility and incident detection — live 3D digital twin of KLCC, Kuala Lumpur." />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ff6a13'/%3E%3Cstop offset='1' stop-color='%23e6007e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M16 2 L28 7 V15 C28 23 22 28 16 30 C10 28 4 23 4 15 V7 Z' fill='url(%23g)'/%3E%3Cpath d='M11 10 V17 C11 20 13 22 16 22 C19 22 21 20 21 17 V10' stroke='%23fff' stroke-width='3' fill='none'/%3E%3C/svg%3E" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1" />
+  <meta name="theme-color" content="#f3efe6" />
+  <title>U-Shield</title>
+  <meta name="description" content="U-Shield: AI + 5G junction safety — speed enforcement and multi-incident response in a live 3D city district." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cmask id='m'%3E%3Crect width='64' height='64' fill='white'/%3E%3Cpath d='M22 20 V34 C22 40 26 44 32 44 C38 44 42 40 42 34 V20' stroke='black' stroke-width='5.5' fill='none'/%3E%3C/mask%3E%3Cpath d='M32 4 L56 14 V30 C56 46 44 56 32 60 C20 56 8 46 8 30 V14 Z' fill='%23ffc300' mask='url(%23m)'/%3E%3C/svg%3E" />
+  <style>html,body{margin:0;background:#efebe2}body:not(.ready)>*{visibility:hidden}</style>
 </head>
 <body>
   <canvas id="gl"></canvas>
-  <div id="labels"></div>
+  <div id="tags"></div>
 
-  <!-- loader -->
-  <div id="loader">
-    <div class="ld-inner">
-      <div class="ld-mark">
-        <svg viewBox="0 0 64 64" width="64" height="64"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#111110"/><stop offset="1" stop-color="#111110"/></linearGradient></defs><path d="M32 4 L56 14 V30 C56 46 44 56 32 60 C20 56 8 46 8 30 V14 Z" fill="url(#lg)"/><path d="M22 20 V34 C22 40 26 44 32 44 C38 44 42 40 42 34 V20" stroke="#ffc300" stroke-width="5.5" fill="none"/></svg>
-      </div>
-      <div class="ld-word">U-Shield</div>
-      <div class="ld-sub micro">KLCC city-safety digital twin</div>
-      <div class="ld-bar"><i id="ld-fill"></i></div>
-      <div class="ld-step mono" id="ld-step">Loading OpenStreetMap · KLCC</div>
-    </div>
-  </div>
-
-  <!-- left rail -->
-  <aside id="rail">
-    <div class="rail-brand">
-      <svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><path d="M32 4 L56 14 V30 C56 46 44 56 32 60 C20 56 8 46 8 30 V14 Z" fill="#111110"/><path d="M22 20 V34 C22 40 26 44 32 44 C38 44 42 40 42 34 V20" stroke="#ffc300" stroke-width="5.5" fill="none"/></svg>
+  <!-- left column (desktop) / top bar (mobile) -->
+  <section id="left">
+    <header class="brand card">
+      <svg viewBox="0 0 64 64" width="28" height="28" aria-hidden="true"><path d="M32 4 L56 14 V30 C56 46 44 56 32 60 C20 56 8 46 8 30 V14 Z" fill="#111110"/><path d="M22 20 V34 C22 40 26 44 32 44 C38 44 42 40 42 34 V20" stroke="#ffc300" stroke-width="5.5" fill="none"/></svg>
       <div class="wm">U-Shield</div>
-      <span class="live"><i></i>Live</span>
-    </div>
-
-    <div class="hero">
-      <div class="hero-top"><span class="micro">KLCC · Kuala Lumpur</span><span class="flag" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>
-      <h1>Safer streets around the Twin Towers.</h1>
-      <p>AI cameras sense the street, explain what they see and send the right help, over U Mobile 5G.</p>
-      <div class="hero-meta">
-        <div><span class="micro">5G SA · slice PS-01</span><b class="mono" id="lat">14 ms</b></div>
-        <div><span class="micro">Time · MYT</span><b class="mono" id="clock">--:--:--</b></div>
-      </div>
-    </div>
-
-    <div class="kpis">
-      <div class="kpi"><span class="micro">Vehicles</span><b class="mono" id="k-veh">0</b></div>
-      <div class="kpi"><span class="micro">Avg speed</span><b class="mono" id="k-speed">0<small>km/h</small></b></div>
-      <div class="kpi"><span class="micro">Detect → alert</span><b class="mono" id="k-alert">—</b></div>
-      <div class="kpi"><span class="micro">Cleared</span><b class="mono" id="k-res">0</b></div>
-      <div class="kpi wide"><span class="micro">False alarms blocked</span><b class="mono ok" id="k-supp">0</b></div>
-    </div>
-
-    <div class="rail-sec">
-      <span class="micro sec-h">How U-Shield works</span>
-      <nav id="pipeline" aria-label="Sense, understand, act, learn">
-        <div class="stage" data-stage="sense"><span class="num">1</span><div><b>Sense</b><em id="st-sense">cameras · 5G uplink</em></div></div>
-        <div class="stage" data-stage="understand"><span class="num">2</span><div><b>Understand</b><em id="st-understand">rules + context guards</em></div></div>
-        <div class="stage" data-stage="act"><span class="num">3</span><div><b>Act</b><em id="st-act">operator · units · signs</em></div></div>
-        <div class="stage" data-stage="learn"><span class="num">4</span><div><b>Learn</b><em id="st-learn">hotspot risk model</em></div></div>
-      </nav>
-    </div>
-
-    <div class="rail-sec ctl">
-      <div class="ctl-row"><span class="micro">Mode</span>
-        <div class="seg" id="tod" role="radiogroup" aria-label="Day or night">
-          <button data-t="day" class="on"><svg viewBox="0 0 16 16" width="12" height="12"><circle cx="8" cy="8" r="3.2" fill="currentColor"/><g stroke="currentColor" stroke-width="1.4"><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6 13 13M3 13l1.4-1.4M11.6 4.4 13 3"/></g></svg>Day</button><button data-t="night"><svg viewBox="0 0 16 16" width="12" height="12"><path d="M10.5 1.5A6.5 6.5 0 1 0 14.5 11 5.2 5.2 0 0 1 10.5 1.5Z" fill="currentColor"/></svg>Night</button>
-        </div>
-      </div>
-      <div class="ctl-row"><span class="micro">Speed</span>
-        <div class="seg" id="rate" role="radiogroup" aria-label="Simulation speed">
-          <button data-r="1" class="on">1×</button><button data-r="2">2×</button><button data-r="4">4×</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="rail-cta">
-      <button class="btn black" id="btn-demo"><svg viewBox="0 0 12 12" width="10" height="10"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>Run full demo</button>
-      <button class="btn" id="btn-reset">Reset</button>
-    </div>
-    <div class="rail-foot micro" title="Vehicles, people and incidents are simulated. Map geometry is real (OpenStreetMap).">Map © OpenStreetMap contributors · traffic simulated</div>
-  </aside>
-
-  <!-- chip bar over the map -->
-  <header id="top">
-    <div class="seg" id="views">
-      <button data-v="overview">Overview</button><button data-v="towers">Towers</button><button data-v="street">Street</button>
-    </div>
-    <div class="layers">
-      <label class="chip"><input type="checkbox" data-layer="cones" checked><span data-c="cam">Cameras</span></label>
-      <label class="chip"><input type="checkbox" data-layer="5g"><span data-c="g5">5G links</span></label>
-      <label class="chip"><input type="checkbox" data-layer="labels" checked><span data-c="ink">Labels</span></label>
-      <label class="chip"><input type="checkbox" data-layer="xray"><span data-c="ug">Underground</span></label>
-      <label class="chip"><input type="checkbox" data-layer="heat"><span data-c="heat">Risk map</span></label>
-    </div>
-  </header>
-
-  <!-- toasts -->
-  <div id="toasts"></div>
-
-  <!-- inspector (left) -->
-  <aside id="inspector" class="panel hidden" aria-live="polite"></aside>
-
-  <!-- right panel -->
-  <aside id="side" class="panel">
-    <button id="side-toggle" class="side-toggle" title="Hide panel (T)"><span></span></button>
-    <div class="tabs" role="tablist">
-      <button class="tab active" data-tab="alerts" role="tab">Alerts <span class="mono count" id="alert-count">0</span></button>
-      <button class="tab" data-tab="lab" role="tab">Test lab</button>
-      <button class="tab" data-tab="units" role="tab">Units</button>
-      <button class="tab" data-tab="learn" role="tab">Learn</button>
-    </div>
-    <div class="tabpane active" id="tab-alerts">
-      <div class="empty" id="alerts-empty">
-        <div class="empty-dot"></div>
-        <b>All clear around KLCC</b>
-        <p>Traffic is flowing normally. Open the <u data-goto="lab">Test lab</u> to trigger a violation or incident and watch U-Shield sense, understand, act and learn.</p>
-      </div>
-      <div id="alerts"></div>
-    </div>
-    <div class="tabpane" id="tab-lab">
-      <div class="lab-head">
-        <p>Traffic runs normally until you trigger a test. Pick one: the cameras detect it through the same rules engine, nothing is scripted after the trigger. Or press <b>Run full demo</b> on the left.</p>
-      </div>
-      <div id="lab"></div>
-      <div class="lab-opts">
-        <label class="sw"><input type="checkbox" id="opt-auto" checked><i></i><span>Auto-confirm alerts after 4 s <em>(operator stays in the loop)</em></span></label>
-        <label class="sw"><input type="checkbox" id="opt-follow" checked><i></i><span>Fly the camera to each event</span></label>
-        <label class="sw"><input type="checkbox" id="opt-sound" checked><i></i><span>Alert chime</span></label>
-      </div>
-    </div>
-    <div class="tabpane" id="tab-units"><div id="units"></div></div>
-    <div class="tabpane" id="tab-learn"><div id="learn"></div></div>
-  </aside>
-
-  <!-- CCTV feed -->
-  <section id="feed" class="panel hidden">
-    <header>
-      <span class="rec"></span><b class="mono" id="feed-id">C04</b><span id="feed-road">Jln P. Ramlee</span>
       <span class="grow"></span>
-      <span class="micro" id="feed-meta">1080p30 · 5G 14 ms</span>
-      <button class="x" id="feed-close" aria-label="Close feed">×</button>
+      <span class="live"><i></i>5G&nbsp;SA</span>
+      <span class="clock" id="clock">--:--:--</span>
+      <button class="icon-btn only-m" id="tod-m" aria-label="Day or night"></button>
     </header>
-    <div class="feed-view" id="feed-view"><canvas id="feed-overlay"></canvas></div>
-    <footer class="mono" id="feed-foot">—</footer>
+
+    <div class="intro card only-d">
+      <div class="eyebrow"><span class="flag" aria-hidden="true"></span>AI + 5G · Sector KL-01</div>
+      <h1 id="title">Safer junctions, seen live.</h1>
+      <p id="sub">Edge-AI cameras on every signal pole watch four junctions. When something goes wrong, U-Shield confirms it, warns drivers and sends the right team — in seconds.</p>
+    </div>
+
+    <nav id="modes" class="card" aria-label="Scenario">
+      <button data-mode="normal"><span class="ic" data-i="car"></span><b>Normal</b><small>Traffic</small></button>
+      <button data-mode="speed"><span class="ic" data-i="gauge"></span><b>Speed</b><small>Enforcement</small></button>
+      <button data-mode="wrongway"><span class="ic" data-i="noentry"></span><b>Wrong way</b><small>Detection</small></button>
+      <button data-mode="works"><span class="ic" data-i="cone"></span><b>Lane block</b><small>Road works</small></button>
+      <button data-mode="incident"><span class="ic" data-i="siren"></span><b>Incident</b><small>Response</small></button>
+    </nav>
+
+    <div id="kpis" class="card">
+      <div class="kpi"><span>Avg approach</span><b id="k-speed">0</b><small>km/h</small></div>
+      <div class="kpi"><span>In view</span><b id="k-veh">0</b><small>vehicles</small></div>
+      <div class="kpi"><span>Incidents</span><b id="k-inc">0</b><small>active</small></div>
+      <div class="kpi"><span>Summons</span><b id="k-sum">0</b><small>issued</small></div>
+    </div>
+
+    <div id="pipe" class="card only-d">
+      <div class="eyebrow">How U-Shield works</div>
+      <ol>
+        <li data-p="sense"><i>01</i><b>Sense</b><small>Edge-AI cameras on signal poles</small></li>
+        <li data-p="understand"><i>02</i><b>Understand</b><small>Track, measure, classify on the pole</small></li>
+        <li data-p="act"><i>03</i><b>Act</b><small>5G SA uplink · alert · dispatch</small></li>
+        <li data-p="learn"><i>04</i><b>Learn</b><small>Verify, reopen, keep the record</small></li>
+      </ol>
+    </div>
   </section>
 
-  <!-- responder phone -->
-  <section id="phone" class="hidden">
-    <div class="ph-notch"></div>
-    <div class="ph-head"><span class="micro" id="ph-org">PDRM Traffic</span><span class="mono" id="ph-time">21:04</span></div>
-    <div class="ph-app"><svg viewBox="0 0 64 64" width="16" height="16"><path d="M32 4 L56 14 V30 C56 46 44 56 32 60 C20 56 8 46 8 30 V14 Z" fill="#ff6a13"/></svg><span>U-Shield Responder</span><span class="grow"></span><span class="micro" id="ph-unit">Trafik 1</span></div>
-    <div class="ph-card" id="ph-card"></div>
-  </section>
+  <!-- workflow sheet (bottom sheet on mobile, right column on desktop) -->
+  <aside id="sheet" class="peek">
+    <button class="grip" id="grip" aria-label="Expand panel"><i></i></button>
+    <div id="panel"></div>
+  </aside>
 
-  <!-- legend -->
-  <footer id="legend">
-    <span class="lg"><i style="background:#16c6d8"></i>AI-tracked vehicle</span>
-    <span class="lg"><i style="background:#e5383b"></i>Violation / incident</span>
-    <span class="lg"><i style="background:#ff6a13"></i>Responder unit</span>
-    <span class="lg"><i class="sq" style="background:#0e7a4b"></i>CCTV camera</span>
-    <span class="lg"><i class="ln" style="background:#7b3fe4"></i>5G link</span>
-    <span class="lg" id="lg-heat"><i style="background:linear-gradient(90deg,#ffc300,#e5383b)"></i>Risk hotspot</span>
-    <span class="grow"></span>
-    <span class="hint">Drag to move · scroll to zoom · click a car or camera</span>
-  </footer>
+  <!-- collapse tabs (desktop) -->
+  <button class="tab only-d" id="tab-l" aria-label="Hide left panel" title="Hide panel"><span class="chev"></span></button>
+  <button class="tab only-d" id="tab-r" aria-label="Hide right panel" title="Hide panel"><span class="chev"></span></button>
 
-  <div id="tooltip" class="hidden"></div>
-  <canvas id="minimap" width="220" height="200" title="Click to move the camera"></canvas>
-  <div id="attrib" class="micro">Map © OpenStreetMap contributors · vehicles, people &amp; incidents simulated</div>
-  <script type="module" src="/src/main.ts"></script>
+  <!-- floating tools -->
+  <nav id="tools" aria-label="View">
+    <button data-t="cov" class="on" title="Camera coverage"><span class="ic" data-i="cam"></span><em>Coverage</em></button>
+    <button data-t="lbl" title="Labels"><span class="ic" data-i="tag"></span><em>Labels</em></button>
+    <button data-t="tod" title="Day / night"><span class="ic" data-i="moon"></span><em>Night</em></button>
+    <button data-t="rate" title="Simulation speed"><span class="rate">1×</span><em>Speed</em></button>
+    <button data-t="home" title="Recenter"><span class="ic" data-i="target"></span><em>Recenter</em></button>
+    <span class="hint only-d">Drag to rotate · Right-drag to pan · Scroll to zoom</span>
+  </nav>
+
+  <div id="toast"></div>
+
+  <script type="module" src="/src/district/main.ts"></script>
 </body>
 </html>
