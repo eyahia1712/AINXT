@@ -139,8 +139,8 @@ Build for production with `npm run build` (output in `dist/`).
 
 | Name | Role | Background |
 |---|---|---|
-| **Eya Hia** | Team Leader & Builder | Cybersecurity · Lincoln University College |
-| **Steven Raj** | AI & 5G | Senior AI & Operations Automation, U Mobile |
+| **Eya Hia** | Team Leader & Builder | Cybersecurity · Lincoln University |
+| **Steven Raj** | AI & 5G | Senior AI & Operations Automation · U&nbsp;Mobile |
 | **Gloria Chua Yen Ling** | Hardware & Electronics | Electrical & Electronic Engineering · UKM |
 | **Muhammad Ehdaf Al-Ghazi bin Al Muhammad Mukmin** | Web | Web Developer · IIUM |
 
