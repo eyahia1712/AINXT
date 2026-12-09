@@ -17,7 +17,7 @@ the right team with the exact spot and a photo.**
 |---|---|
 | 💻 **GitHub Repository** | **[github.com/eyahia1712/AINXT](https://github.com/eyahia1712/AINXT)** |
 | 🌐 **Live Demo** | **[u-shield-xi.vercel.app](https://u-shield-xi.vercel.app/)** |
-| 🎬 **Demo Video** | |
+| 🎬 **Demo Video** | **[Watch on YouTube](https://www.youtube.com/watch?v=DVVh9sIQgFI)** |
 
 ## 📋 Team Information
 
